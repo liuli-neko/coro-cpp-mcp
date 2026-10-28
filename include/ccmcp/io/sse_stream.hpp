@@ -10,11 +10,11 @@
 #include <span>
 #include <vector>
 
-namespace ILIAS_NAMESPACE {
+namespace ilias {
 class TcpListener;
 }
 
-NEKO_BEGIN_NAMESPACE
+namespace nekoproto {
 
 class SseServerStream {
 public:
@@ -57,4 +57,4 @@ private:
     std::unique_ptr<Impl> mImpl;
 };
 
-NEKO_END_NAMESPACE
+}

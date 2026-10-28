@@ -98,7 +98,7 @@ auto createResourceContentsFromFile(const std::filesystem::path& path, const std
         }
 
         std::vector<char> buffer(std::istreambuf_iterator<char>(file), {});
-        auto data = NEKO_NAMESPACE::Base64Covert::Encode(buffer);
+        auto data = nekoproto::Base64Covert::encode(buffer);
         return BlobResourceContents{.uri = uri, .blob = std::string(data.begin(), data.end()), .mimeType = mime_type};
     } catch (const std::filesystem::filesystem_error& e) {
         NEKO_LOG_ERROR("mcp server", "Filesystem error reading resource {}: {}", path.string(), e.what());
@@ -248,7 +248,10 @@ auto McpServer<void>::_tools_call(ToolCallRequestParams params) noexcept -> IoTa
     info.executionTime =
         std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::high_resolution_clock::now() - time).count();
     info.resourceUsage.memory = std::to_string(getCurrentRSS() / 1024) + "KB";
-    result.metadata           = NEKO_NAMESPACE::to_json_value(info);
+    auto metadata             = nekoproto::toJsonValue(info);
+    if (metadata) {
+        result.metadata = metadata.value();
+    }
     co_return result;
 }
 

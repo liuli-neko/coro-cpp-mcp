@@ -6,7 +6,7 @@
 #include "ccmcp/io/stdio_stream.hpp"
 #include "ccmcp/server/server.hpp"
 
-NEKO_USE_NAMESPACE
+using namespace nekoproto;
 CCMCP_USE_NAMESPACE
 
 int ilias_main([[maybe_unused]] int argc, [[maybe_unused]] char* argv[]) {
@@ -26,7 +26,7 @@ int ilias_main([[maybe_unused]] int argc, [[maybe_unused]] char* argv[]) {
 
     NEKO_LOG_SET_LEVEL(NEKO_LOG_LEVEL_INFO);
     NEKO_LOG_SET_LEVEL(NEKO_LOG_LEVEL_DEBUG);
-    ILIAS_NAMESPACE::PlatformContext platform;
+    ilias::PlatformContext platform;
     McpServer<void> server(platform);
     server.setInstructions("This is a test resource server");
     server.setCapabilities(ResourcesCapability{.subscribe = {}, .listChanged = {}});

@@ -6,7 +6,7 @@
 #include "dev_assistant/common.hpp"
 #include "dev_assistant/tools.hpp"
 
-NEKO_USE_NAMESPACE
+using namespace nekoproto;
 
 // Tool handler: List VSCode tasks
 std::string list_vscode_tasks(ListVSCodeTasksParams params) {

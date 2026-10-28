@@ -10,11 +10,11 @@
 #include <span>
 #include <vector>
 
-NEKO_BEGIN_NAMESPACE
+namespace nekoproto {
 
 class StdioStream {
     template <typename T>
-    using IoTask = ILIAS_NAMESPACE::IoTask<T>;
+    using IoTask = ilias::IoTask<T>;
 
 public:
     StdioStream();
@@ -37,4 +37,4 @@ private:
     std::unique_ptr<Impl> mImpl;
 };
 
-NEKO_END_NAMESPACE
+}

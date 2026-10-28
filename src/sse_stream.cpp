@@ -12,7 +12,7 @@
 #include <string_view>
 #include <utility>
 
-NEKO_BEGIN_NAMESPACE
+namespace nekoproto {
 
 struct SseServerStream::Impl {
     ilias::mpsc::Sender<std::string> output;
@@ -212,4 +212,4 @@ auto SseListener::accept() -> ilias::IoTask<SseServerStream> {
     co_return co_await mImpl->accept();
 }
 
-NEKO_END_NAMESPACE
+}

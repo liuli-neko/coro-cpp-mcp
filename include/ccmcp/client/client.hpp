@@ -4,9 +4,8 @@
 
 #include "ccmcp/model/jsonrpc_protocol.hpp"
 
-#include <ilias/io/context.hpp>
-#include <ilias/io/error.hpp>
-#include <ilias/task/scope.hpp>
+#include <ilias/task.hpp>
+#include <ilias/io.hpp>
 
 #include <functional>
 #include <iterator>
@@ -26,20 +25,20 @@ template <>
 class McpClient<void> {
 protected:
     template <typename T>
-    using IoTask = ILIAS_NAMESPACE::IoTask<T>;
+    using IoTask = ilias::IoTask<T>;
     template <typename T>
-    using Task       = ILIAS_NAMESPACE::Task<T>;
-    using IoContext  = ILIAS_NAMESPACE::IoContext;
-    using IliasError = ILIAS_NAMESPACE::IoError;
-    using TaskScope  = ILIAS_NAMESPACE::TaskScope;
+    using Task       = ilias::Task<T>;
+    using IoContext  = ilias::IoContext;
+    using IliasError = ilias::IoError;
+    using TaskScope  = ilias::TaskScope;
     template <typename T>
-    using Err = ILIAS_NAMESPACE::Err<T>;
+    using Err = ilias::Err<T>;
     template <typename T>
-    using JsonRpcClient = NEKO_NAMESPACE::JsonRpcClient<T>;
+    using JsonRpcClient = nekoproto::JsonRpcClient<T>;
     template <typename T>
-    using Reflect            = NEKO_NAMESPACE::Reflect<T>;
-    using JsonSerializer     = NEKO_NAMESPACE::JsonSerializer;
-    using ScopedCancelHandle = ILIAS_NAMESPACE::StopHandle;
+    using Reflect            = nekoproto::Reflect<T>;
+    using JsonSerializer     = nekoproto::JsonSerializer;
+    using ScopedCancelHandle = ilias::StopHandle;
 
     template <typename RetT>
     auto handlerCallResult(const std::vector<std::variant<TextContent, ImageContent, EmbeddedResource>>& contents)
@@ -57,7 +56,7 @@ protected:
             }
         };
         RetT respon;
-        if constexpr (NEKO_NAMESPACE::detail::has_values_meta<RetT>) {
+        if constexpr (nekoproto::has_named_reflection_v<RetT>) {
             int idx = 0;
             Reflect<RetT>::forEach(respon, [&contents, &idx, &rc](auto& field) {
                 if (auto val = rc(contents[idx++], std::decay_t<decltype(field)>{}); val) {
@@ -110,9 +109,9 @@ public:
     auto isConnected() const -> bool { return mClient.isConnected(); }
     template <typename RetT, typename Arg>
         requires std::is_class_v<Arg> && (!std::is_empty_v<Arg>)
-    auto callRemote(std::string_view name, Arg arg) -> ILIAS_NAMESPACE::IoTask<RetT> {
+    auto callRemote(std::string_view name, Arg arg) -> ilias::IoTask<RetT> {
         auto ret = co_await mClient->toolsCall(
-            ToolCallRequestParams{.name = std::string(name), .arguments = NEKO_NAMESPACE::to_json_value(arg)});
+            ToolCallRequestParams{.name = std::string(name), .arguments = nekoproto::toJsonValue(arg).value()});
         if (!ret) {
             co_return Err(ret.error());
         }
@@ -128,12 +127,12 @@ public:
     }
     template <typename Arg>
         requires std::is_class_v<Arg> && (!std::is_empty_v<Arg>)
-    auto notifyRemote(std::string_view name, Arg arg) -> ILIAS_NAMESPACE::IoTask<void> {
+    auto notifyRemote(std::string_view name, Arg arg) -> ilias::IoTask<void> {
         co_return mClient->toolsCall.notification(
-            ToolCallRequestParams{.name = std::string(name), .arguments = NEKO_NAMESPACE::to_json_value(arg)});
+            ToolCallRequestParams{.name = std::string(name), .arguments = nekoproto::toJsonValue(arg).value()});
     }
     template <typename RetT>
-    auto callRemote(std::string_view name) -> ILIAS_NAMESPACE::IoTask<RetT> {
+    auto callRemote(std::string_view name) -> ilias::IoTask<RetT> {
         auto ret = co_await mClient->toolsCall(
             ToolCallRequestParams{.name = std::string(name), .arguments = JsonValue{}, ._meta = {}});
         if (!ret) {
@@ -150,7 +149,7 @@ public:
         }
     }
 
-    auto notifyRemote(std::string_view name) -> ILIAS_NAMESPACE::IoTask<void> {
+    auto notifyRemote(std::string_view name) -> ilias::IoTask<void> {
         return mClient->toolsCall.notification(
             ToolCallRequestParams{.name = std::string(name), .arguments = JsonValue{}, ._meta = {}});
     }

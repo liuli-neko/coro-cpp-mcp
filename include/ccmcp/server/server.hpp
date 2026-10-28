@@ -32,7 +32,7 @@ using ResourceContents = std::variant<TextResourceContents, BlobResourceContents
 namespace detail {
 struct RpcMethodWrapper {
     template <typename U>
-    using IoTask = ILIAS_NAMESPACE::IoTask<U>;
+    using IoTask = ilias::IoTask<U>;
 
     virtual ~RpcMethodWrapper() = default;
 
@@ -85,23 +85,23 @@ template <>
 class McpServer<void> {
 protected:
     template <typename T>
-    using IoTask = ILIAS_NAMESPACE::IoTask<T>;
+    using IoTask = ilias::IoTask<T>;
     template <typename T>
-    using Task       = ILIAS_NAMESPACE::Task<T>;
-    using IoContext  = ILIAS_NAMESPACE::IoContext;
-    using IliasError = ILIAS_NAMESPACE::IoError;
+    using Task       = ilias::Task<T>;
+    using IoContext  = ilias::IoContext;
+    using IliasError = ilias::IoError;
     template <typename T>
-    using TaskGroup = ILIAS_NAMESPACE::TaskGroup<T>;
+    using TaskGroup = ilias::TaskGroup<T>;
     template <typename T>
-    using Unexpected = ILIAS_NAMESPACE::Err<T>;
+    using Unexpected = ilias::Err<T>;
     template <typename T>
-    using JsonRpcServer = NEKO_NAMESPACE::JsonRpcServer<T>;
+    using JsonRpcServer = nekoproto::JsonRpcServer<T>;
     template <typename T>
-    using Result = ILIAS_NAMESPACE::IoResult<T>;
+    using Result = ilias::IoResult<T>;
     template <typename T>
-    using Reflect            = NEKO_NAMESPACE::Reflect<T>;
-    using JsonSerializer     = NEKO_NAMESPACE::JsonSerializer;
-    using ScopedCancelHandle = ILIAS_NAMESPACE::StopHandle;
+    using Reflect            = nekoproto::Reflect<T>;
+    using JsonSerializer     = nekoproto::JsonSerializer;
+    using ScopedCancelHandle = ilias::StopHandle;
 
     void _register_rpc_methods();
     auto _initialize(InitializeRequestParams) noexcept -> IoTask<InitializeResult>;
@@ -194,9 +194,9 @@ struct RpcMethodType<T*> {
 template <typename T, typename ToolFunctions>
 struct RpcMethodWrapperImpl : public RpcMethodWrapper {
     template <typename U>
-    using IoTask = ILIAS_NAMESPACE::IoTask<U>;
+    using IoTask = ilias::IoTask<U>;
     template <typename U>
-    using Result  = ILIAS_NAMESPACE::IoResult<U>;
+    using Result  = ilias::IoResult<U>;
     using MethodT = std::decay_t<typename RpcMethodType<T>::MethodT>;
     RpcMethodWrapperImpl(T method, McpServer<ToolFunctions>* self) : method(std::move(method)), self(self) {}
 
@@ -208,7 +208,7 @@ struct RpcMethodWrapperImpl : public RpcMethodWrapper {
         }
         using RetT = typename MethodT::ReturnT;
         CallToolResult result{.content = {}, .isError = true, .metadata = {}};
-        Result<RetT> respon = ILIAS_NAMESPACE::Err(ILIAS_NAMESPACE::IoError::Unknown);
+        Result<RetT> respon = ilias::Err(ilias::IoError::Unknown);
         if constexpr (std::is_void_v<typename MethodT::ParamsT>) {
             respon = co_await (*method)();
         } else {
@@ -218,7 +218,7 @@ struct RpcMethodWrapperImpl : public RpcMethodWrapper {
             }
         }
         if (respon) {
-            if constexpr (NEKO_NAMESPACE::detail::has_values_meta<RetT>) {
+            if constexpr (nekoproto::is_reflectable_v<RetT>) {
                 Reflect<RetT>::forEach(respon.value(),
                                        [&result](auto& field) { result.content.push_back(make_content(field)); });
             }

@@ -12,8 +12,8 @@
 #include <string>
 
 CCMCP_BN
-using NEKO_NAMESPACE::JsonSchema;
-using JsonValue                = NEKO_NAMESPACE::JsonSerializer::JsonValue;
+using nekoproto::JsonSchema;
+using JsonValue                = nekoproto::JsonSerializer::JsonValue;
 using ExperimentalCapabilities = std::map<std::string, JsonValue>;
 using CompletionsCapability    = JsonValue;
 

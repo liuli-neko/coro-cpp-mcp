@@ -16,13 +16,17 @@ CCMCP_BN
 struct EmptyRequestParams {
     std::optional<Meta> _meta;
 
-    NEKO_SERIALIZER(_meta)
+    struct Neko {
+        constexpr static auto value = nekoproto::Object("_meta", &EmptyRequestParams::_meta);
+    };
 };
 
 struct EmptyResult {
     std::optional<Meta> _meta;
 
-    NEKO_SERIALIZER(_meta)
+    struct Neko {
+        constexpr static auto value = nekoproto::Object("_meta", &EmptyResult::_meta);
+    };
 };
 
 struct InitializeRequestParams {
@@ -31,7 +35,15 @@ struct InitializeRequestParams {
     Implementation clientInfo;
     std::optional<Meta> _meta;
 
-    NEKO_SERIALIZER(protocolVersion, capabilities, clientInfo, _meta)
+    // clang-format off
+    struct Neko {
+        constexpr static auto value = nekoproto::Object(
+            "protocolVersion", &InitializeRequestParams::protocolVersion,
+            "capabilities", &InitializeRequestParams::capabilities,
+            "clientInfo", &InitializeRequestParams::clientInfo,
+            "_meta", &InitializeRequestParams::_meta);
+    };
+    // clang-format on
 };
 
 struct InitializeResult {
@@ -40,13 +52,26 @@ struct InitializeResult {
     Implementation serverInfo;
     std::optional<std::string> instructions;
 
-    NEKO_SERIALIZER(protocolVersion, capabilities, serverInfo, instructions)
+    // clang-format off
+    struct Neko {
+        constexpr static auto value = nekoproto::Object(
+            "protocolVersion", &InitializeResult::protocolVersion,
+            "capabilities", &InitializeResult::capabilities,
+            "serverInfo", &InitializeResult::serverInfo,
+            "instructions", &InitializeResult::instructions);
+    };
+    // clang-format on
 };
 
 struct ResourceListRequestParams {
     std::optional<Meta> _meta;
 
-    NEKO_SERIALIZER(_meta)
+    // clang-format off
+    struct Neko {
+        constexpr static auto value = nekoproto::Object(
+            "_meta", &ResourceListRequestParams::_meta);
+    };
+    // clang-format on
 };
 
 struct ToolsListResult {
@@ -54,7 +79,13 @@ struct ToolsListResult {
     std::vector<Tool> tools;
     std::optional<std::string> nextCursor; // 新增
 
-    NEKO_SERIALIZER(tools, nextCursor)
+    // clang-format off
+    struct Neko {
+        constexpr static auto value = nekoproto::Object(
+            "tools", &ToolsListResult::tools,
+            "nextCursor", &ToolsListResult::nextCursor);
+    };
+    // clang-format on
 };
 
 struct ToolCallRequestParams {
@@ -64,7 +95,14 @@ struct ToolCallRequestParams {
     JsonValue arguments;
     std::optional<Meta> _meta;
 
-    NEKO_SERIALIZER(name, arguments, _meta)
+    // clang-format off
+    struct Neko {
+        constexpr static auto value = nekoproto::Object(
+            "name", &ToolCallRequestParams::name,
+            "arguments", &ToolCallRequestParams::arguments,
+            "_meta", &ToolCallRequestParams::_meta);
+    };
+    // clang-format on
 };
 
 struct CallToolResult {
@@ -73,13 +111,25 @@ struct CallToolResult {
     bool isError = false;
     std::optional<JsonValue> metadata;
 
-    NEKO_SERIALIZER(content, isError, metadata)
+    // clang-format off
+    struct Neko {
+        constexpr static auto value = nekoproto::Object(
+            "content", &CallToolResult::content,
+            "isError", &CallToolResult::isError,
+            "metadata", &CallToolResult::metadata);
+    };
+    // clang-format on
 };
 
 struct PingRequestParams {
     std::optional<Meta> _meta;
 
-    NEKO_SERIALIZER(_meta)
+    // clang-format off
+    struct Neko {
+        constexpr static auto value = nekoproto::Object(
+            "_meta", &PingRequestParams::_meta);
+    };
+    // clang-format on
 };
 
 struct ProgressNotificationParams {
@@ -88,55 +138,104 @@ struct ProgressNotificationParams {
     std::optional<float> total;
     std::optional<Meta> _meta;
 
-    NEKO_SERIALIZER(progressToken, progress, total, _meta)
+    // clang-format off
+    struct Neko {
+        constexpr static auto value = nekoproto::Object(
+            "progressToken", &ProgressNotificationParams::progressToken,
+            "progress", &ProgressNotificationParams::progress,
+            "total", &ProgressNotificationParams::total,
+            "_meta", &ProgressNotificationParams::_meta);
+    };
+    // clang-format on
 };
 
 struct ListResourcesResult {
     std::vector<Resource> resources;
     std::optional<std::string> nextCursor;
 
-    NEKO_SERIALIZER(resources, nextCursor)
+    // clang-format off
+    struct Neko {
+        constexpr static auto value = nekoproto::Object(
+            "resources", &ListResourcesResult::resources,
+            "nextCursor", &ListResourcesResult::nextCursor);
+    };
+    // clang-format on
 };
 
 struct ListResourceTemplatesResult {
     std::vector<ResourceTemplate> resourceTemplates;
     std::optional<std::string> nextCursor;
 
-    NEKO_SERIALIZER(resourceTemplates, nextCursor)
+    // clang-format off
+    struct Neko {
+        constexpr static auto value = nekoproto::Object(
+            "resourceTemplates", &ListResourceTemplatesResult::resourceTemplates,
+            "nextCursor", &ListResourceTemplatesResult::nextCursor);
+    };
+    // clang-format on
 };
 
 struct ReadResourceRequestParams {
     std::string uri;
     std::optional<Meta> _meta;
 
-    NEKO_SERIALIZER(uri, _meta)
+    // clang-format off
+    struct Neko {
+        constexpr static auto value = nekoproto::Object(
+            "uri", &ReadResourceRequestParams::uri,
+            "_meta", &ReadResourceRequestParams::_meta);
+    };
+    // clang-format on
 };
 
 struct ReadResourceResult {
     std::vector<std::variant<TextResourceContents, BlobResourceContents>> contents;
 
-    NEKO_SERIALIZER(contents)
+    // clang-format off
+    struct Neko {
+        constexpr static auto value = nekoproto::Object(
+            "contents", &ReadResourceResult::contents);
+    };
+    // clang-format on
 };
 
 struct SubscribeRequestParams {
     std::string uri;
     std::optional<Meta> _meta;
 
-    NEKO_SERIALIZER(uri, _meta)
+    // clang-format off
+    struct Neko {
+        constexpr static auto value = nekoproto::Object(
+            "uri", &SubscribeRequestParams::uri,
+            "_meta", &SubscribeRequestParams::_meta);
+    };
+    // clang-format on
 };
 
 struct UnsubscribeRequestParams {
     std::string uri;
     std::optional<Meta> _meta;
 
-    NEKO_SERIALIZER(uri, _meta)
+    // clang-format off
+    struct Neko {
+        constexpr static auto value = nekoproto::Object(
+            "uri", &UnsubscribeRequestParams::uri,
+            "_meta", &UnsubscribeRequestParams::_meta);
+    };
+    // clang-format on
 };
 
 struct ResourceUpdatedNotificationParams {
     std::string uri;
     std::optional<Meta> _meta;
 
-    NEKO_SERIALIZER(uri, _meta)
+    // clang-format off
+    struct Neko {
+        constexpr static auto value = nekoproto::Object(
+            "uri", &ResourceUpdatedNotificationParams::uri,
+            "_meta", &ResourceUpdatedNotificationParams::_meta);
+    };
+    // clang-format on
 };
 
 struct PromptArgument {
@@ -144,7 +243,14 @@ struct PromptArgument {
     std::optional<std::string> description;
     std::optional<bool> required;
 
-    NEKO_SERIALIZER(name, description, required)
+    // clang-format off
+    struct Neko {
+        constexpr static auto value = nekoproto::Object(
+            "name", &PromptArgument::name,
+            "description", &PromptArgument::description,
+            "required", &PromptArgument::required);
+    };
+    // clang-format on
 };
 
 struct Prompt {
@@ -152,14 +258,27 @@ struct Prompt {
     std::optional<std::string> description;
     std::vector<PromptArgument> arguments;
 
-    NEKO_SERIALIZER(name, description, arguments)
+    // clang-format off
+    struct Neko {
+        constexpr static auto value = nekoproto::Object(
+            "name", &Prompt::name,
+            "description", &Prompt::description,
+            "arguments", &Prompt::arguments);
+    };
+    // clang-format on
 };
 
 struct ListPromptsResult {
     std::vector<Prompt> prompts;
     std::optional<std::string> nextCursor;
 
-    NEKO_SERIALIZER(prompts, nextCursor)
+    // clang-format off
+    struct Neko {
+        constexpr static auto value = nekoproto::Object(
+            "prompts", &ListPromptsResult::prompts,
+            "nextCursor", &ListPromptsResult::nextCursor);
+    };
+    // clang-format on
 };
 
 struct GetPromptRequestParams {
@@ -167,7 +286,14 @@ struct GetPromptRequestParams {
     std::optional<std::map<std::string, std::string>> arguments;
     std::optional<Meta> _meta;
 
-    NEKO_SERIALIZER(name, arguments, _meta)
+    // clang-format off
+    struct Neko {
+        constexpr static auto value = nekoproto::Object(
+            "name", &GetPromptRequestParams::name,
+            "arguments", &GetPromptRequestParams::arguments,
+            "_meta", &GetPromptRequestParams::_meta);
+    };
+    // clang-format on
 };
 
 struct GetPromptResult {
@@ -175,7 +301,14 @@ struct GetPromptResult {
     std::vector<PromptMessage> messages;
     std::optional<Meta> _meta;
 
-    NEKO_SERIALIZER(description, messages, _meta)
+    // clang-format off
+    struct Neko {
+        constexpr static auto value = nekoproto::Object(
+            "description", &GetPromptResult::description,
+            "messages", &GetPromptResult::messages,
+            "_meta", &GetPromptResult::_meta);
+    };
+    // clang-format on
 };
 
 const std::vector<std::string> LoggingLevel = {"debug", "info",     "notice", "warning",
@@ -309,7 +442,7 @@ struct CancelledNotificationParams {
     NEKO_SERIALIZER(requestId, reason, _meta)
 };
 namespace detail {
-NEKO_USE_NAMESPACE
+using namespace nekoproto;
 
 struct McpJsonRpcMethods {
     RpcMethodSpec<InitializeResult(InitializeRequestParams), rpc_name<"initialize">,

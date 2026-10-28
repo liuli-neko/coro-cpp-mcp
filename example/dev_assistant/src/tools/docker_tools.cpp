@@ -9,7 +9,7 @@
 #include "dev_assistant/common.hpp"
 #include "dev_assistant/tools.hpp"
 
-NEKO_USE_NAMESPACE
+using namespace nekoproto;
 
 // Tool handler: Docker build
 std::string docker_build(DockerBuildParams params) {

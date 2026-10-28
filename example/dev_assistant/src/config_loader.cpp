@@ -13,7 +13,7 @@
 #include "dev_assistant/common.hpp"
 #include "dev_assistant/tools.hpp"
 
-NEKO_USE_NAMESPACE
+using namespace nekoproto;
 
 // Global project configuration instance
 ProjectConfig g_projectConfig;

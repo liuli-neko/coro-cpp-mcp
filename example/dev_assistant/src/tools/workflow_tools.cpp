@@ -8,7 +8,7 @@
 #include "dev_assistant/common.hpp"
 #include "dev_assistant/tools.hpp"
 
-NEKO_USE_NAMESPACE
+using namespace nekoproto;
 
 // Forward declarations for tool handlers (defined in other files)
 std::string load_config(LoadConfigParams params);

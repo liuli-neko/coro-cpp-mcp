@@ -8,7 +8,7 @@
 #include "ccmcp/model/model.hpp"
 #include "ccmcp/server/server.hpp"
 
-NEKO_USE_NAMESPACE
+using namespace nekoproto;
 CCMCP_USE_NAMESPACE
 struct SSEConfig {
     std::string host;
@@ -16,29 +16,29 @@ struct SSEConfig {
 };
 
 struct CommandConfig {
-    argparser::ArgCommand stdio;
+    argparser::ArgCommand<1> stdio;
     SSEConfig sse;
 };
 
 template <>
-struct NEKO_NAMESPACE::Meta<CommandConfig> {
+struct nekoproto::Meta<CommandConfig, void> {
     constexpr static auto value =
         Object("stdio",
-               make_tags<argparser::arg_help<"Start server with stdio">, argparser::ArgTags{.command = true}>(
+               makeTags<argparser::arg_help<"Start server with stdio">, argparser::ArgTags{.command = true}>(
                    &CommandConfig::stdio),
                "sse",
-               make_tags<argparser::arg_help<"Start server with sse">, argparser::ArgTags{.command = true}>(
+               makeTags<argparser::arg_help<"Start server with sse">, argparser::ArgTags{.command = true}>(
                    &CommandConfig::sse));
 };
 
 template <>
-struct NEKO_NAMESPACE::Meta<SSEConfig> {
+struct nekoproto::Meta<SSEConfig, void> {
     constexpr static auto value = Object(
         "host",
-        make_tags<argparser::arg_default<"127.0.0.1"_cs>, argparser::arg_short_name<'u'>,
+        makeTags<argparser::arg_default<"127.0.0.1"_cs>, argparser::arg_short_name<'u'>,
                   argparser::arg_help<"Server host">>(&SSEConfig::host),
         "port",
-        make_tags<argparser::arg_default<8848>, argparser::arg_short_name<'p'>, argparser::arg_help<"Server port">,
+        makeTags<argparser::arg_default<8848>, argparser::arg_short_name<'p'>, argparser::arg_help<"Server port">,
                   argparser::ArgTags{.range_min = 0, .range_max = 65535}>(&SSEConfig::port));
 };
 
@@ -88,10 +88,10 @@ int ilias_main([[maybe_unused]] int argc, [[maybe_unused]] char* argv[]) {
 
 #endif
 
-    NEKO_LOG_SET_LEVEL(NEKO_LOG_LEVEL_INFO);
+    NEKO_LOG_SET_LEVEL(NEKO_LOG_LEVEL_TRACE);
     NEKO_LOG_SET_LEVEL(NEKO_LOG_LEVEL_DEBUG);
     NEKO_LOG_EXCLUDE("JsonSerializer");
-    ILIAS_NAMESPACE::PlatformContext platform;
+    ilias::PlatformContext platform;
     McpServer<MCPTools> server(platform);
     server.setInstructions("This is a test server");
     server.setCapabilities(ToolsCapability{});
@@ -131,9 +131,11 @@ int ilias_main([[maybe_unused]] int argc, [[maybe_unused]] char* argv[]) {
     auto ret           = argparser::parser<CommandConfig>(argc, argv, config);
     if (!ret) {
         if (ret.error() == make_error_code(argparser::ArgParserError::HelpRequested)) {
-            printf("%s\n", argparser::format_help<CommandConfig>(argc, argv, config).c_str());
+            printf("%s\n", argparser::formatHelp<CommandConfig>(argc, argv, config).c_str());
+            co_return 0;
         } else if (ret.error() == make_error_code(argparser::ArgParserError::VersionRequested)) {
-            printf("%s\n", argparser::format_version(config).c_str());
+            printf("%s\n", argparser::formatVersion(config).c_str());
+            co_return 0;
         } else {
             printf("%s\n", ret.error().message().c_str());
         }
@@ -145,7 +147,7 @@ int ilias_main([[maybe_unused]] int argc, [[maybe_unused]] char* argv[]) {
         server.addTransport(std::move(stdio));
     } else if (ret.value().index() == 1) {
         auto config   = std::get<SSEConfig>(ret.value());
-        auto listener = co_await ILIAS_NAMESPACE::TcpListener::bind(std::format("{}:{}", config.host, config.port));
+        auto listener = co_await ilias::TcpListener::bind(std::format("{}:{}", config.host, config.port));
         if (!listener) {
             co_return -1;
         }

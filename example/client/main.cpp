@@ -7,7 +7,7 @@
 #include "ccmcp/io/stdio_stream.hpp"
 #include "ccmcp/model/model.hpp"
 
-NEKO_USE_NAMESPACE
+using namespace nekoproto;
 CCMCP_USE_NAMESPACE
 
 struct TowParams {
@@ -57,7 +57,7 @@ int main([[maybe_unused]] int argc, [[maybe_unused]] char* argv[]) {
 
     NEKO_LOG_SET_LEVEL(NEKO_LOG_LEVEL_INFO);
     NEKO_LOG_SET_LEVEL(NEKO_LOG_LEVEL_DEBUG);
-    ILIAS_NAMESPACE::PlatformContext platform;
+    ilias::PlatformContext platform;
     McpClient<MCPTools> client(platform);
 
     // TODO: add server code here

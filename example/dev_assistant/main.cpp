@@ -10,7 +10,7 @@
 #include "dev_assistant/common.hpp"
 #include "dev_assistant/tools.hpp"
 
-NEKO_USE_NAMESPACE
+using namespace nekoproto;
 CCMCP_USE_NAMESPACE
 
 // Tool handler forward declarations
@@ -63,7 +63,7 @@ int ilias_main([[maybe_unused]] int argc, [[maybe_unused]] char* argv[]) {
 
     NEKO_LOG_SET_LEVEL(NEKO_LOG_LEVEL_INFO);
     NEKO_LOG_EXCLUDE("JsonSerializer");
-    ILIAS_NAMESPACE::PlatformContext platform;
+    ilias::PlatformContext platform;
     McpServer<DevAssistantTools> server(platform);
 
     server.setInstructions("Development Assistant MCP Server\n\n"
@@ -133,7 +133,7 @@ int ilias_main([[maybe_unused]] int argc, [[maybe_unused]] char* argv[]) {
     co_await stdio.start();
     server.addTransport(std::move(stdio));
 #else
-    auto listener = co_await ILIAS_NAMESPACE::TcpListener::bind("127.0.0.1:8848");
+    auto listener = co_await ilias::TcpListener::bind("127.0.0.1:8848");
     if (!listener) {
         co_return -1;
     }

@@ -18,7 +18,6 @@
 
 CCMCP_BN
 
-NEKO_USE_NAMESPACE
 namespace traits {
 template <typename CallableT>
 struct ToolFunctionTraits {
@@ -28,16 +27,16 @@ struct ToolFunctionTraits {
     static_assert(!std::is_function_v<CallableT>, "ToolFunction must be a function");
 };
 template <typename Ret, typename SerializableT>
-    requires NEKO_NAMESPACE::detail::has_values_meta<SerializableT> &&
-             NEKO_NAMESPACE::detail::has_names_meta<SerializableT>
+    requires nekoproto::is_reflectable_v<SerializableT> &&
+             nekoproto::has_named_reflection_v<SerializableT>
 struct ToolFunctionTraits<Ret(SerializableT)> {
     using ParamsT = SerializableT;
     using ReturnT = Ret;
 #if __cpp_lib_move_only_function >= 202110L
-    using FunctionT    = std::move_only_function<ILIAS_NAMESPACE::IoTask<ReturnT>(ParamsT)>;
+    using FunctionT    = std::move_only_function<ilias::IoTask<ReturnT>(ParamsT)>;
     using FunctionTRaw = std::move_only_function<ReturnT(ParamsT)>;
 #else
-    using FunctionT    = std::function<ILIAS_NAMESPACE::IoTask<ReturnT>(ParamsT)>;
+    using FunctionT    = std::function<ilias::IoTask<ReturnT>(ParamsT)>;
     using FunctionTRaw = std::function<ReturnT(ParamsT)>;
 #endif
     auto operator()(ParamsT&& params) const { return function(std::forward<ParamsT>(params)); }
@@ -46,16 +45,16 @@ protected:
     mutable FunctionT function;
 };
 template <typename Ret, typename SerializableT>
-    requires NEKO_NAMESPACE::detail::has_values_meta<SerializableT> &&
-             NEKO_NAMESPACE::detail::has_names_meta<SerializableT>
+    requires nekoproto::is_reflectable_v<SerializableT> &&
+             nekoproto::has_named_reflection_v<SerializableT>
 struct ToolFunctionTraits<std::function<Ret(SerializableT)>> {
     using ParamsT = SerializableT;
     using ReturnT = Ret;
 #if __cpp_lib_move_only_function >= 202110L
-    using FunctionT    = std::move_only_function<ILIAS_NAMESPACE::IoTask<ReturnT>(ParamsT)>;
+    using FunctionT    = std::move_only_function<ilias::IoTask<ReturnT>(ParamsT)>;
     using FunctionTRaw = std::move_only_function<ReturnT(ParamsT)>;
 #else
-    using FunctionT    = std::function<ILIAS_NAMESPACE::IoTask<ReturnT>(ParamsT)>;
+    using FunctionT    = std::function<ilias::IoTask<ReturnT>(ParamsT)>;
     using FunctionTRaw = std::function<ReturnT(ParamsT)>;
 #endif
 
@@ -69,10 +68,10 @@ struct ToolFunctionTraits<Ret()> {
     using ParamsT = void;
     using ReturnT = Ret;
 #if __cpp_lib_move_only_function >= 202110L
-    using FunctionT    = std::move_only_function<ILIAS_NAMESPACE::IoTask<ReturnT>()>;
+    using FunctionT    = std::move_only_function<ilias::IoTask<ReturnT>()>;
     using FunctionTRaw = std::move_only_function<ReturnT()>;
 #else
-    using FunctionT    = std::function<ILIAS_NAMESPACE::IoTask<ReturnT>()>;
+    using FunctionT    = std::function<ilias::IoTask<ReturnT>()>;
     using FunctionTRaw = std::function<ReturnT()>;
 #endif
 
@@ -86,10 +85,10 @@ struct ToolFunctionTraits<std::function<Ret()>> {
     using ParamsT = void;
     using ReturnT = Ret;
 #if __cpp_lib_move_only_function >= 202110L
-    using FunctionT    = std::move_only_function<ILIAS_NAMESPACE::IoTask<ReturnT>()>;
+    using FunctionT    = std::move_only_function<ilias::IoTask<ReturnT>()>;
     using FunctionTRaw = std::move_only_function<ReturnT()>;
 #else
-    using FunctionT    = std::function<ILIAS_NAMESPACE::IoTask<ReturnT>()>;
+    using FunctionT    = std::function<ilias::IoTask<ReturnT>()>;
     using FunctionTRaw = std::function<ReturnT()>;
 #endif
 
@@ -120,7 +119,7 @@ struct DynamicToolFunction : traits::ToolFunctionTraits<T> {
             for (const auto& [pname, desc] : paramsDescription) {
                 (*inputSchema.properties)[std::string(pname)].description = desc;
             }
-            generate_schema<ParamsT>(ParamsT{}, inputSchema);
+            generateSchema<ParamsT>(ParamsT{}, inputSchema);
         } else {
             inputSchema.type       = "object";
             inputSchema.properties = std::map<std::string, JsonSchema>();
@@ -131,11 +130,11 @@ struct DynamicToolFunction : traits::ToolFunctionTraits<T> {
 
     auto& operator=(FunctionTRaw func) {
         if constexpr (std::is_void_v<ParamsT>) {
-            this->function = [func = std::move(func)]() mutable -> ILIAS_NAMESPACE::IoTask<ReturnT> {
+            this->function = [func = std::move(func)]() mutable -> ilias::IoTask<ReturnT> {
                 co_return func();
             };
         } else {
-            this->function = [func = std::move(func)](ParamsT params) mutable -> ILIAS_NAMESPACE::IoTask<ReturnT> {
+            this->function = [func = std::move(func)](ParamsT params) mutable -> ilias::IoTask<ReturnT> {
                 co_return func(std::move(params));
             };
         }
@@ -152,22 +151,22 @@ struct DynamicToolFunction : traits::ToolFunctionTraits<T> {
     std::string description;
 };
 
-template <typename T, NEKO_NAMESPACE::ConstexprString FuncName>
+template <typename T, nekoproto::ConstexprString FuncName>
 struct ToolFunction : DynamicToolFunction<T> {
     ToolFunction(std::string_view description) : DynamicToolFunction<T>(FuncName.view(), description) {}
     using DynamicToolFunction<T>::operator=;
     constexpr static std::string_view name = FuncName.view();
 };
 
-template <auto StaticFunction, NEKO_NAMESPACE::ConstexprString FuncName = "">
+template <auto StaticFunction, nekoproto::ConstexprString FuncName = "">
 struct ToolFunctionS
-    : DynamicToolFunction<typename NEKO_NAMESPACE::detail::function_traits<decltype(StaticFunction)>::function_type> {
-    using FunctionType = typename NEKO_NAMESPACE::detail::function_traits<decltype(StaticFunction)>::function_type;
+    : DynamicToolFunction<typename nekoproto::detail::FunctionTraits<decltype(StaticFunction)>::function_type> {
+    using FunctionType = typename nekoproto::detail::FunctionTraits<decltype(StaticFunction)>::function_type;
     ToolFunctionS(std::string_view description) : DynamicToolFunction<FunctionType>(name, description) {
         DynamicToolFunction<FunctionType>::operator=(std::function(StaticFunction));
     }
     constexpr static std::string_view name =
-        FuncName.view() == "" ? NEKO_NAMESPACE::detail::func_nameof<StaticFunction> : FuncName.view();
+        FuncName.view() == "" ? nekoproto::detail::func_nameof<StaticFunction> : FuncName.view();
 };
 
 CCMCP_EN
